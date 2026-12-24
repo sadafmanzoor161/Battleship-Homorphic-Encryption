@@ -16,7 +16,7 @@ A console Battleship game for two players, implemented in **Java** (JDK 17 or ne
 Requirements: JDK 17 or newer and Maven 3.8 or newer. 
 Use either option.
 
-### Option 1: with Maven (recommended)
+### Option 1: with Maven
 
 Needs Maven 3.8 or newer. The first build downloads the dependencies from Maven Central.
 
