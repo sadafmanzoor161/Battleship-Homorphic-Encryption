@@ -1,0 +1,55 @@
+@startuml
+autonumber
+actor "Bob\n(defender)" as PB
+actor "Alice\n(attacker)" as A
+participant "ConsoleGame" as C
+participant "Game" as G
+participant "Bob's Evaluator\n(100 ciphertexts, no private key)" as E
+participant "Bob's BoardOwner\n(private key + fleet)" as B
+
+== Setup (shown for Bob, Alice is the same) ==
+PB -> C : choose random or manual placement
+C -> C : build and validate Fleet\n(5, 4, 3, 2, 2 / in bounds / no overlap)
+create B
+C -> B : new BoardOwner(fleet)
+B -> B : generate 2048-bit Paillier key pair
+C -> G : new Game(alice, bob)
+G -> B : createEvaluator()
+B -> B : encrypt 100 cells\n(1 = ship, 0 = water)
+create E
+B -> E : 100 ciphertexts
+B --> G : Evaluator
+
+== Alice's turn (repeated until valid, Bob's turn is the mirror image) ==
+loop until Alice enters a valid, new guess
+    A -> C : row col
+    alt input is not two whole numbers
+        C --> A : Rejected, try again
+    else two numbers
+        C -> G : fire(row, col)
+        alt out of bounds or already guessed
+            G --> C : IllegalArgumentException
+            C --> A : Rejected, try again
+        else valid guess
+            G -> E : evaluate(guess)
+            E -> E : sum of weight x E(cell)\n(weight 1 for the guess, else 0)
+            E -> E : re-randomize
+            E --> G : c
+            G -> B : isHit(c)
+            B -> B : decrypt c only
+            B --> G : true (1) or false (0)
+            G -> G : record HIT or MISS
+            alt 16 unique hits
+                G -> G : set winner
+            else fewer than 16
+                G -> G : switch turn to Bob
+            end
+            G --> C : HIT or MISS
+            C --> A : HIT or MISS
+        end
+    end
+end
+opt Game has a winner
+    C --> A : GAME OVER, Alice wins
+end
+@enduml
